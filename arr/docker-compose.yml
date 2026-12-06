@@ -156,8 +156,12 @@ services:
       - ${ARRPATH}Sonarr/tvshows:/data/TVShows
       - ${ARRPATH}Downloads/anime:/data/Anime
       - ${ARRPATH}Lidarr/music:/data/Music
-      - ${ARRPATH}jellyfin-transcode:/transcode
       - ./cache:/cache
+    # Transcode segments live in RAM instead of on disk (tmpfs), removing
+    # storage I/O as a buffering source for remote streams. Sized at 1GB;
+    # raise it if you have headroom and run multiple concurrent transcodes.
+    tmpfs:
+      - /transcode:size=1073741824
     environment:
       - LIBVA_DRIVER_NAME=iHD
       - TZ=Asia/Kolkata

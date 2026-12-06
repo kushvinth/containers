@@ -1,0 +1,27 @@
+services:
+  llama-swap:
+    image: ghcr.io/mostlygeek/llama-swap:cpu
+    container_name: llama-swap
+    restart: unless-stopped
+
+    networks:
+      - gatus_gatus_net
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - ./models:/models
+      - ./config/config.yaml:/app/config.yaml:ro
+
+    command:
+      - -config
+      - /app/config.yaml
+      - -listen
+      - 0.0.0.0:8080
+
+    init: true
+
+networks:
+  gatus_gatus_net:
+    external: true

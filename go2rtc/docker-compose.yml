@@ -1,0 +1,60 @@
+services:
+  audio-init:
+    build: ./asserts/go2rtc/audio-init
+    container_name: go2rtc-audio-init
+    privileged: true
+    devices:
+      - /dev/snd:/dev/snd
+    restart: "no"
+
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: go2rtc
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      audio-init:
+        condition: service_completed_successfully
+    privileged: true
+    env_file:
+      - ./asserts/go2rtc/.env
+    environment:
+      - TZ=Asia/Kolkata
+      - LIBVA_DRIVER_NAME=iHD
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/snd:/dev/snd
+      - /dev/dri:/dev/dri
+    group_add:
+      - "44"   # video
+      - "992"  # render
+    volumes:
+      - ./asserts/go2rtc/config:/config
+  people-counter:
+    build: ./asserts/people-counter
+    container_name: people-counter
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ./asserts/go2rtc/.env       # GO2RTC_USERNAME / GO2RTC_PASSWORD
+    environment:
+      - TZ=Asia/Kolkata
+      - STREAM=laptop-cam
+      - FPS=4
+      - HOST=127.0.0.1
+      - PORT=8092
+    devices:
+      - /dev/snd:/dev/snd   # laptop speakers for the "Speak" box
+    volumes:
+      - ./asserts/people-counter/data:/data     # counts.json + events.jsonl survive restarts
+    cpus: "2"
+
+  people-counter-auth:
+    image: quay.io/oauth2-proxy/oauth2-proxy:latest
+    container_name: people-counter-auth
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ./asserts/people-counter/.env   # all oauth2-proxy config + secrets
+    depends_on:
+      - people-counter

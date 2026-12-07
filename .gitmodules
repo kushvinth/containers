@@ -4,3 +4,9 @@
 [submodule "cold-mail"]
 	path = cold-mail
 	url = https://github.com/kushvinth/cold-mail.git
+[submodule "go2rtc"]
+	path = go2rtc/asserts/go2rtc
+	url = https://github.com/kushvinth/go2rtc.git
+[submodule "people-counter"]
+	path = go2rtc/asserts/people-counter
+	url = https://github.com/kushvinth/people-counter.git

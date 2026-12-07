@@ -1,6 +1,7 @@
 services:
   zeek:
     image: zeek/zeek:lts
+    container_name: zeek
     restart: unless-stopped
     network_mode: host
     cap_add:

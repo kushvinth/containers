@@ -6,26 +6,22 @@ services:
     user: "1000:1000"
     depends_on:
       - dockerproxy
+    # Public via Cloudflare Tunnel: status.kushvinth.com -> http://uptime_kuma:3001
     ports:
-      - "8088:8080"
+      - "3001:3001"
+    env_file:
+      - .env
     volumes:
       - ./config.yaml:/config/config.yaml:ro
       - ./data:/data
     networks:
-      - gatus_net
-
-  # Reports whether the latest borgmatic backups completed recently.
-  borg-status:
-    image: python:3.12-alpine
-    container_name: gatus-borg-status
-    restart: unless-stopped
-    user: "1000:1000"
-    command: ["python", "/app/borg_status.py"]
-    volumes:
-      - ./borg_status.py:/app/borg_status.py:ro
-      - /var/log/borgmatic-immich.log:/var/log/borgmatic-immich.log:ro
-    networks:
-      - gatus_net
+      gatus_net:
+      cloudflared_default:
+        # The tunnel's status.kushvinth.com origin is http://uptime_kuma:3001,
+        # so answer to that name on the tunnel network.
+        aliases:
+          - uptime_kuma
+      gotify_net:
 
   # Read-only Docker API so Gatus can mirror the old Uptime Kuma "docker" monitors.
   dockerproxy:
@@ -45,3 +41,7 @@ networks:
     ipam:
       config:
         - subnet: 172.16.99.0/24
+  cloudflared_default:
+    external: true
+  gotify_net:
+    external: true

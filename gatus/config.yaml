@@ -1,0 +1,948 @@
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+web:
+  port: 3001
+
+metrics: true
+
+ui:
+  title: "kushvinth status"
+  description: "Live health and uptime of kushvinth.com services, containers and certificates."
+  header: "kushvinth"
+  logo: "https://avatars.githubusercontent.com/u/149933295?s=400&u=489dbbd38fac1d27d5c7e21f5d43f1622d4026b0&v=4"
+  link: "https://home.kushvinth.com"
+  favicon:
+    default: "https://avatars.githubusercontent.com/u/149933295?s=400&u=489dbbd38fac1d27d5c7e21f5d43f1622d4026b0&v=4"
+    size16x16: "https://avatars.githubusercontent.com/u/149933295?s=400&u=489dbbd38fac1d27d5c7e21f5d43f1622d4026b0&v=4"
+    size32x32: "https://avatars.githubusercontent.com/u/149933295?s=400&u=489dbbd38fac1d27d5c7e21f5d43f1622d4026b0&v=4"
+  buttons:
+    - name: Home
+      link: "https://kushvinth.com"
+    - name: Services
+      link: "https://home.kushvinth.com"
+    - name: Contact
+      link: "mailto:here@kushvinth.com"
+  dark-mode: true
+  default-sort-by: group
+  default-filter-by: none
+
+announcements:
+  - timestamp: 2026-11-16T19:00:00Z
+    type: operational
+    message: "Status page migrated from Uptime Kuma to Gatus."
+  - timestamp: 2026-11-16T19:05:00Z
+    type: information
+    message: "Monitoring now covers HTTP, DNS, TCP, TLS, ICMP, domain expiry and container health."
+  - timestamp: 2026-11-15T00:00:00Z
+    type: information
+    message: "Uptime Kuma remains available internally at port 8088."
+    archived: true
+
+alerting:
+  gotify:
+    server-url: "http://gotify"
+    token: "${GOTIFY_TOKEN}"
+    default-alert:
+      description: "health check failed"
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+
+suites:
+  # End-to-end check of the public entrypoints.
+  - name: public-status-page
+    group: Public
+    interval: 5m
+    endpoints:
+      - name: suite-homepage
+        url: "https://home.kushvinth.com/"
+        conditions:
+          - "[STATUS] < 400"
+      - name: suite-status-api
+        url: "https://status.kushvinth.com/api/v1/endpoints/statuses"
+        conditions:
+          - "[STATUS] == 200"
+          - "len([BODY]) > 0"
+
+endpoints:
+  # ---------------------------------------------------------------- Public web
+  - name: kushvinth.com
+    group: Public
+    url: "https://kushvinth.com"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: gotify
+
+  - name: Homepage
+    group: Public
+    url: "https://home.kushvinth.com/"
+    interval: 2m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: gotify
+
+  - name: n8n
+    group: Public
+    url: "https://n8n.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: gotify
+
+  - name: Immich
+    group: Public
+    url: "https://immich.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: gotify
+
+  - name: Jellyfin
+    group: Public
+    url: "https://jellyfin.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: Beszel
+    group: Public
+    url: "https://beszel.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: LibreSpeed
+    group: Public
+    url: "https://speed.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: Gotify
+    group: Public
+    url: "https://gotify.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: Audiobookshelf
+    group: Public
+    url: "https://audio.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: Navidrome
+    group: Public
+    url: "https://music.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: Authentik
+    group: Public
+    url: "https://auth.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: BentoPDF
+    group: Public
+    url: "https://bento.kushvinth.com/"
+    interval: 5m
+    conditions:
+      - "[STATUS] < 400"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  # ------------------------------------------------------- Domain & transport
+  - name: Domain kushvinth.com
+    group: Network
+    url: "https://kushvinth.com"
+    interval: 1h
+    conditions:
+      # Warn only in the final week before expiry (renewal runs on auto-renew).
+      - "[DOMAIN_EXPIRATION] > 168h"
+
+  - name: TLS kushvinth.com
+    group: Network
+    url: "tls://kushvinth.com:443"
+    interval: 30m
+    client:
+      timeout: 10s
+    conditions:
+      - "[CONNECTED] == true"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+
+  - name: DNS kushvinth.com (A)
+    group: Network
+    url: "1.1.1.1"
+    interval: 5m
+    dns:
+      query-name: "kushvinth.com"
+      query-type: "A"
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+      - "has([BODY]) == true"
+
+  - name: ICMP Cloudflare
+    group: Network
+    url: "icmp://1.1.1.1"
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+      - "[RESPONSE_TIME] < 150"
+
+  - name: Uptime Kuma (internal)
+    group: Network
+    url: "tcp://uptime-kuma:3001"
+    interval: 5m
+    conditions:
+      - "[CONNECTED] == true"
+
+  # ------------------------------------------------------------ Cloudflare
+  - name: Cloudflare Tunnel
+    group: Cloudflare
+    url: "http://dockerproxy:2375/containers/cloudflare-tunnel/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+    alerts:
+      - type: gotify
+
+  # ---------------------------------------------------------------- Arr stack
+  - name: Sonarr
+    group: Arr
+    url: "http://dockerproxy:2375/containers/sonarr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Prowlarr
+    group: Arr
+    url: "http://dockerproxy:2375/containers/prowlarr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Radarr
+    group: Arr
+    url: "http://dockerproxy:2375/containers/radarr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Lidarr
+    group: Arr
+    url: "http://dockerproxy:2375/containers/lidarr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: qBittorrent
+    group: Arr
+    url: "http://dockerproxy:2375/containers/qbittorrent/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ---------------------------------------------------------------- Minecraft
+  - name: Minecraft Java
+    group: Minecraft
+    url: "http://dockerproxy:2375/containers/minecraft-server/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Playit TCP Porting
+    group: Minecraft
+    url: "http://dockerproxy:2375/containers/playit/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ------------------------------------------------------------------- Llama
+  - name: llama-swap
+    group: Llama
+    url: "http://llama-swap:8080/health"
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: llama.cpp
+    group: Llama
+    url: "http://llama-swap:8080/v1/models"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].data[0].id == qwen-small"
+
+  - name: llama-swap UI
+    group: Llama
+    url: "http://llama-swap:8080/ui"
+    conditions:
+      - "[STATUS] < 400"
+
+  # ----------------------------------------------------------------- SearXNG
+  - name: searXNG
+    group: SearXNG
+    url: "http://dockerproxy:2375/containers/searxng/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: XNG-Reddis
+    group: SearXNG
+    url: "http://dockerproxy:2375/containers/redis/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ---------------------------------------------------------------- Jellyfin
+  - name: Jellyfin
+    group: Jellyfin
+    url: "http://dockerproxy:2375/containers/jellyfin/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Jellyseerr
+    group: Jellyfin
+    url: "http://dockerproxy:2375/containers/jellyseerr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ---------------------------------------------------------------- DockHand
+  - name: dockhand
+    group: DockHand
+    url: "http://dockerproxy:2375/containers/dockhand/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ---------------------------------------------------------------- Obsidian
+  - name: obsidian backup
+    group: Obsidian
+    url: "http://dockerproxy:2375/containers/obsidian-livesync/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ------------------------------------------------------------------ Beszel
+  - name: Beszel (agent)
+    group: Beszel
+    url: "http://dockerproxy:2375/containers/beszel-agent/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Beszel S.M.A.R.T
+    group: Beszel
+    url: "http://dockerproxy:2375/containers/beszel-agent/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ------------------------------------------------------------------ Immich
+  - name: immitch
+    group: Immitch
+    url: "http://dockerproxy:2375/containers/immich_server/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: Immitch Machine Learning
+    group: Immitch
+    url: "http://dockerproxy:2375/containers/immich_machine_learning/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: immich postgres
+    group: Immitch
+    url: "http://dockerproxy:2375/containers/immich_postgres/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  - name: immich redis
+    group: Immitch
+    url: "http://dockerproxy:2375/containers/immich_redis/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ------------------------------------------------------------ Wireguard VPN
+  - name: Wireguard
+    group: Wireguard VPN
+    url: "http://dockerproxy:2375/containers/wg-easy/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # -------------------------------------------------------------- LibreSpeed
+  - name: LibreSpeed (container)
+    group: LibreSpeed
+    url: "http://dockerproxy:2375/containers/speedtest/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # -------------------------------------------------------------------- n8n
+  - name: n8n (container)
+    group: n8n
+    url: "http://dockerproxy:2375/containers/n8n/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # --------------------------------------------------------------- BentoPDF
+  - name: BentoPDF (container)
+    group: BentoPDF
+    url: "http://dockerproxy:2375/containers/bentopdf/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ----------------------------------------------------------------- PiHole
+  - name: PiHole
+    group: PiHole
+    url: "http://dockerproxy:2375/containers/pihole/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # -------------------------------------------------------------- WatchTower
+  - name: WatchTower
+    group: WatchTower
+    url: "http://dockerproxy:2375/containers/watchtower/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # -------------------------------------------------------------------- Borg
+  # Read borgmatic's completion log over SSH (key in .env) and fail when the
+  # newest successful run for a repo is older than 30h. No helper service needed.
+  - name: Borg Immich
+    group: Borg
+    url: "ssh://192.168.1.244:22"
+    interval: 5m
+    ssh:
+      username: "kushvinth"
+      private-key: "${GATUS_SSH_PRIVATE_KEY}"
+    body: |
+      {"command": "l=$$(grep '^Immich backup completed at ' /var/log/borgmatic-immich.log | tail -n1); if [ -z \"$$l\" ]; then printf '{\"age_hours\":999999}\\n'; else d=$${l#Immich backup completed at }; printf '{\"age_hours\":%d}\\n' $$(( ($$(date +%s) - $$(date -d \"$$d\" +%s)) / 3600 )); fi"}
+    conditions:
+      - "[CONNECTED] == true"
+      - "[STATUS] == 0"
+      - "[BODY].age_hours < 30"
+    alerts:
+      - type: gotify
+
+  - name: Borg Minecraft
+    group: Borg
+    url: "ssh://192.168.1.244:22"
+    interval: 5m
+    ssh:
+      username: "kushvinth"
+      private-key: "${GATUS_SSH_PRIVATE_KEY}"
+    body: |
+      {"command": "l=$$(grep '^Minecraft backup completed at ' /var/log/borgmatic-immich.log | tail -n1); if [ -z \"$$l\" ]; then printf '{\"age_hours\":999999}\\n'; else d=$${l#Minecraft backup completed at }; printf '{\"age_hours\":%d}\\n' $$(( ($$(date +%s) - $$(date -d \"$$d\" +%s)) / 3600 )); fi"}
+    conditions:
+      - "[CONNECTED] == true"
+      - "[STATUS] == 0"
+      - "[BODY].age_hours < 30"
+    alerts:
+      - type: gotify
+
+  - name: Borg Syncthing
+    group: Borg
+    url: "ssh://192.168.1.244:22"
+    interval: 5m
+    ssh:
+      username: "kushvinth"
+      private-key: "${GATUS_SSH_PRIVATE_KEY}"
+    body: |
+      {"command": "l=$$(grep '^Syncthing backup completed at ' /var/log/borgmatic-immich.log | tail -n1); if [ -z \"$$l\" ]; then printf '{\"age_hours\":999999}\\n'; else d=$${l#Syncthing backup completed at }; printf '{\"age_hours\":%d}\\n' $$(( ($$(date +%s) - $$(date -d \"$$d\" +%s)) / 3600 )); fi"}
+    conditions:
+      - "[CONNECTED] == true"
+      - "[STATUS] == 0"
+      - "[BODY].age_hours < 30"
+    alerts:
+      - type: gotify
+
+  # ------------------------------------ Host metrics (Prometheus/node_exporter)
+  # Values are scaled x100 so Gatus' integer comparison keeps one decimal.
+  - name: Disk usage (host /)
+    group: Backups
+    interval: 1m
+    url: "http://192.168.1.244:9091/api/v1/query?query=%281%20-%20node_filesystem_avail_bytes%7Bfstype%3D%22ext4%22%2Cmountpoint%3D%22%2F%22%7D%20%2F%20node_filesystem_size_bytes%7Bfstype%3D%22ext4%22%2Cmountpoint%3D%22%2F%22%7D%29%20%2A%2010000"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == success"
+      - "[BODY].data.result[0].value[1] < 9000"
+    alerts:
+      - type: gotify
+  - name: Memory usage (host)
+    group: Backups
+    interval: 1m
+    url: "http://192.168.1.244:9091/api/v1/query?query=%281%20-%20node_memory_MemAvailable_bytes%20%2F%20node_memory_MemTotal_bytes%29%20%2A%2010000"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == success"
+      - "[BODY].data.result[0].value[1] < 9000"
+  - name: Load average (host)
+    group: Backups
+    interval: 1m
+    url: "http://192.168.1.244:9091/api/v1/query?query=node_load1%20%2F%20scalar%28count%28node_cpu_seconds_total%7Bmode%3D%22idle%22%7D%29%29%20%2A%20100"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == success"
+      - "[BODY].data.result[0].value[1] < 150"
+
+  # ----------------------------------------------------------- Containers
+  - name: audiobookshelf
+    group: Containers
+    url: "http://dockerproxy:2375/containers/audiobookshelf/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: bazarr
+    group: Containers
+    url: "http://dockerproxy:2375/containers/bazarr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: beszel
+    group: Containers
+    url: "http://dockerproxy:2375/containers/beszel/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: cadvisor
+    group: Containers
+    url: "http://dockerproxy:2375/containers/cadvisor/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: cold-mail-dashboard
+    group: Containers
+    url: "http://dockerproxy:2375/containers/cold-mail-dashboard/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: cold-mail-scheduler
+    group: Containers
+    url: "http://dockerproxy:2375/containers/cold-mail-scheduler/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: crawl4ai
+    group: Containers
+    url: "http://dockerproxy:2375/containers/crawl4ai/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: database-cracker-backend
+    group: Containers
+    url: "http://dockerproxy:2375/containers/database-cracker-backend/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: database-cracker-frontend
+    group: Containers
+    url: "http://dockerproxy:2375/containers/database-cracker-frontend/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: explo
+    group: Containers
+    url: "http://dockerproxy:2375/containers/explo/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: feishin
+    group: Containers
+    url: "http://dockerproxy:2375/containers/feishin/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: flared
+    group: Containers
+    url: "http://dockerproxy:2375/containers/flared/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: glance
+    group: Containers
+    url: "http://dockerproxy:2375/containers/glance/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: gluetun-seanime
+    group: Containers
+    url: "http://dockerproxy:2375/containers/gluetun-seanime/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: gotify
+    group: Containers
+    url: "http://dockerproxy:2375/containers/gotify/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: grafana
+    group: Containers
+    url: "http://dockerproxy:2375/containers/grafana/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: hafna-web-1
+    group: Containers
+    url: "http://dockerproxy:2375/containers/hafna-web-1/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: hbbr
+    group: Containers
+    url: "http://dockerproxy:2375/containers/hbbr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: hbbs
+    group: Containers
+    url: "http://dockerproxy:2375/containers/hbbs/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: hermes
+    group: Containers
+    url: "http://dockerproxy:2375/containers/hermes/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: homepage
+    group: Containers
+    url: "http://dockerproxy:2375/containers/homepage/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: igotify
+    group: Containers
+    url: "http://dockerproxy:2375/containers/igotify/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: llama-swap
+    group: Containers
+    url: "http://dockerproxy:2375/containers/llama-swap/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: localai-api-1
+    group: Containers
+    url: "http://dockerproxy:2375/containers/localai-api-1/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: musicseerr
+    group: Containers
+    url: "http://dockerproxy:2375/containers/musicseerr/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: navidrome-navidrome-1
+    group: Containers
+    url: "http://dockerproxy:2375/containers/navidrome-navidrome-1/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: node_exporter
+    group: Containers
+    url: "http://dockerproxy:2375/containers/node_exporter/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: asterisk
+    group: Containers
+    url: "http://dockerproxy:2375/containers/asterisk/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: hermes-voip
+    group: Containers
+    url: "http://dockerproxy:2375/containers/hermes-voip/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: meet-browser
+    group: Containers
+    url: "http://dockerproxy:2375/containers/meet-browser/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: prometheus
+    group: Containers
+    url: "http://dockerproxy:2375/containers/prometheus/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: seanime
+    group: Containers
+    url: "http://dockerproxy:2375/containers/seanime/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: simple-service
+    group: Containers
+    url: "http://dockerproxy:2375/containers/simple-service/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: syncthing
+    group: Containers
+    url: "http://dockerproxy:2375/containers/syncthing/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: tailscale-sidecar
+    group: Containers
+    url: "http://dockerproxy:2375/containers/tailscale-sidecar/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: uptime-kuma
+    group: Containers
+    url: "http://dockerproxy:2375/containers/uptime-kuma/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: voice-benchmark-web
+    group: Containers
+    url: "http://dockerproxy:2375/containers/voice-benchmark-web/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: voidauth
+    group: Containers
+    url: "http://dockerproxy:2375/containers/voidauth/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: voidauth-db
+    group: Containers
+    url: "http://dockerproxy:2375/containers/voidauth-db/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: wakapi
+    group: Containers
+    url: "http://dockerproxy:2375/containers/wakapi/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: wakapi-db
+    group: Containers
+    url: "http://dockerproxy:2375/containers/wakapi-db/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+  - name: zeek-zeek-1
+    group: Containers
+    url: "http://dockerproxy:2375/containers/zeek-zeek-1/json"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].State.Running == true"
+
+  # ------------------------------------------------------------- Internal HTTP
+  - name: Homepage (internal)
+    group: Internal
+    url: "http://192.168.1.244:3000/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Glance
+    group: Internal
+    url: "http://192.168.1.244:8082/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Grafana
+    group: Internal
+    url: "http://192.168.1.244:3007/api/health"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].database == ok"
+  - name: Prometheus
+    group: Internal
+    url: "http://192.168.1.244:9091/-/healthy"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Node exporter
+    group: Internal
+    url: "http://192.168.1.244:9100/metrics"
+    conditions:
+      - "[STATUS] == 200"
+      - "has([BODY]) == true"
+  - name: Beszel (hub)
+    group: Internal
+    url: "http://192.168.1.244:8090/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Dockhand
+    group: Internal
+    url: "http://192.168.1.244:3099/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Gotify (internal)
+    group: Internal
+    url: "http://192.168.1.244:8680/health"
+    conditions:
+      - "[STATUS] == 200"
+  - name: iGotify
+    group: Internal
+    url: "http://192.168.1.244:8681/Version"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Audiobookshelf
+    group: Internal
+    url: "http://192.168.1.244:13378/healthcheck"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Navidrome
+    group: Internal
+    url: "http://192.168.1.244:4533/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Feishin
+    group: Internal
+    url: "http://192.168.1.244:9180/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Musicseerr
+    group: Internal
+    url: "http://192.168.1.244:8688/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Bazarr
+    group: Internal
+    url: "http://192.168.1.244:6767/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Sonarr (internal)
+    group: Internal
+    url: "http://192.168.1.244:8989/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Radarr (internal)
+    group: Internal
+    url: "http://192.168.1.244:7878/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Lidarr (internal)
+    group: Internal
+    url: "http://192.168.1.244:8686/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Prowlarr (internal)
+    group: Internal
+    url: "http://192.168.1.244:9696/ping"
+    conditions:
+      - "[STATUS] == 200"
+  - name: qBittorrent (internal)
+    group: Internal
+    url: "http://192.168.1.244:8988/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Jellyseerr (internal)
+    group: Internal
+    url: "http://192.168.1.244:5055/api/v1/status"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Immich API
+    group: Internal
+    url: "http://192.168.1.244:2283/api/server/ping"
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].res == pong"
+  - name: LocalAI
+    group: Internal
+    url: "http://192.168.1.244:8068/readyz"
+    conditions:
+      - "[STATUS] == 200"
+  - name: SearXNG (internal)
+    group: Internal
+    url: "http://192.168.1.244:8980/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Syncthing
+    group: Internal
+    url: "http://192.168.1.244:8384/rest/noauth/health"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Wakapi
+    group: Internal
+    url: "http://192.168.1.244:3300/api/health"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Uptime Kuma (internal)
+    group: Internal
+    url: "http://192.168.1.244:8088/"
+    conditions:
+      - "[STATUS] < 400"
+  - name: BentoPDF (internal)
+    group: Internal
+    url: "http://192.168.1.244:8085/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Speedtest (internal)
+    group: Internal
+    url: "http://192.168.1.244:30093/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Crawl4AI
+    group: Internal
+    url: "http://192.168.1.244:11235/health"
+    conditions:
+      - "[STATUS] == 200"
+  - name: Cold mail dashboard
+    group: Internal
+    url: "http://192.168.1.244:8787/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Database cracker UI
+    group: Internal
+    url: "http://192.168.1.244:5173/"
+    conditions:
+      - "[STATUS] < 500"
+  - name: Status page (self)
+    group: Internal
+    url: "https://status.kushvinth.com/"
+    conditions:
+      - "[STATUS] < 400"
